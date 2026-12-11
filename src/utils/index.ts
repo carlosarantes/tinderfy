@@ -1,0 +1,1 @@
+export { encodeImageToDataUrl } from './image'
