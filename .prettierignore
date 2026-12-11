@@ -1,0 +1,7 @@
+node_modules
+browser_data
+temp
+dist
+build
+coverage
+.env

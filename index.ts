@@ -2,6 +2,7 @@ import puppeteer, { Page } from 'puppeteer';
 import promptSync from 'prompt-sync';
 
 import { DonJuan } from './src/services'
+import { toSnakeCase } from './src/utils';
 
 const prompt = promptSync({ sigint: true });
 
@@ -10,7 +11,9 @@ const prompt = promptSync({ sigint: true });
 
 const TEMP_FOLDER = './temp';
 
-
+async function sendMessage() {
+    
+}
 
 (async () => {
   // await donJuan.learnIt();
@@ -59,7 +62,7 @@ async function run() {
 
   await tinderPage.goto('https://tinder.com/');
 
-  const girlName = 'Ana Maria';
+  const girlName = toSnakeCase('Ana Maria');
 
   await tinderPage.screenshot({
     path: `./${TEMP_FOLDER}/${girlName}.png`,
@@ -99,10 +102,6 @@ async function run() {
       console.log('Invalid option selected')
       break;
    }
-}
-
-async function sendMessage() {
-    
 }
 
 run();

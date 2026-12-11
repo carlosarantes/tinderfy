@@ -4,23 +4,27 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 
 import { encodeImageToDataUrl } from '../utils';
-import { FuckingPlayer } from '../contracts'
+import { Player } from '../contracts'
 import { Girl, GirlSchema } from '../dto/app_dtos';
 import { ResponseInputMessageContentList } from 'openai/resources/responses/responses.mjs';
 import { Skill } from 'openai/resources';
 
-export default class DonJuan implements FuckingPlayer {
-    openAI: OpenAI;
+/**
+ * DonJuan class implements the Player interface and provides methods to interact with the OpenAI API.
+ * It can learn skills, create messages based on a girl's profile, and analyze profiles from images.
+ */
+export default class DonJuan implements Player {
+    aiClient: OpenAI;
     skill: Skill | undefined;
 
     constructor() {
-        this.openAI = new OpenAI({
+        this.aiClient = new OpenAI({
             apiKey: process.env.OPEN_AI_KEY
         });
     }
 
     async learnIt <Skill>() : Promise<Skill>{
-        const skillsPage = await this.openAI.skills.list();
+        const skillsPage = await this.aiClient.skills.list();
         const existingSkill = skillsPage.data.find((s) => s.name === 'tinder-profile-analyzer-v2');
 
         if (existingSkill) {
@@ -29,7 +33,7 @@ export default class DonJuan implements FuckingPlayer {
             return existingSkill as Skill;
         }
 
-        const createdSkill = await this.openAI.skills.create({ 
+        const createdSkill = await this.aiClient.skills.create({ 
             files: fs.createReadStream('src/skills/flirty.zip'), 
         });
 
@@ -39,7 +43,7 @@ export default class DonJuan implements FuckingPlayer {
     }
 
     async createMessage(girl_profile?: Girl): Promise<string | undefined> {
-        const response = await this.openAI.responses.create({
+        const response = await this.aiClient.responses.create({
             model: "gpt-5.2",
             input: [
                 {     
@@ -77,7 +81,7 @@ export default class DonJuan implements FuckingPlayer {
             return { type: "input_image", image_url: encodeImageToDataUrl(imagePath), detail: 'auto' };
         }) as ResponseInputMessageContentList;
 
-        const response = await this.openAI.responses.create({
+        const response = await this.aiClient.responses.create({
                         model: "gpt-4o",
                         input: [
                             {

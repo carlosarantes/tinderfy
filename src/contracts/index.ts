@@ -1,1 +1,1 @@
-export { FuckingPlayer } from './FuckingPlayer'
+export { Player } from './Player'
