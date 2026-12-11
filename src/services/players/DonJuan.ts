@@ -3,9 +3,9 @@ import fs from 'fs';
 import OpenAI from 'openai';
 import { zodTextFormat } from 'openai/helpers/zod';
 
-import { encodeImageToDataUrl } from '../utils';
-import { Player } from '../contracts';
-import { Girl, GirlSchema } from '../dto/app_dtos';
+import { encodeImageToDataUrl } from '../../utils';
+import { Player } from '../../contracts';
+import { Girl, GirlSchema } from '../../dto/app_dtos';
 import { ResponseInputMessageContentList } from 'openai/resources/responses/responses.mjs';
 import { Skill } from 'openai/resources';
 
@@ -48,7 +48,7 @@ export default class DonJuan implements Player {
 
   async createMessage(girl_profile?: Girl): Promise<string | undefined> {
     const response = await this.aiClient.responses.create({
-      model: 'gpt-5.2',
+      model: 'gpt-5.4',
       input: [
         {
           role: 'user',
@@ -93,7 +93,7 @@ export default class DonJuan implements Player {
     }) as ResponseInputMessageContentList;
 
     const response = await this.aiClient.responses.create({
-      model: 'gpt-4o',
+      model: 'gpt-5.2',
       input: [
         {
           role: 'user',

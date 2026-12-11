@@ -24,7 +24,7 @@ export const GirlSchema = PersonSchema.extend({
   looking_for: z.string(),
   distance: z.string().nullable(),
   lifestyle: LifeStyleSchema,
-  fuck_probability: z.number().nullable(),
+  sex_probability: z.number().nullable(),
   music_athem: z.string().nullable(),
   more_facts: z.union([z.string(), z.array(z.string())]).nullable(),
 });

@@ -1,4 +1,5 @@
-const LIKE_BUTTON_SEL = '';
+const LIKE_BUTTON_SEL =
+  '//*[@id="u-1290262745"]/div/div[1]/div/div/div/main/div/div/div/div/div[4]/div/div[4]/button';
 const DISLIKE_BUTTON_SEL = '';
 const SUPERLIKE_BUTTON_SEL = '';
 const IMPRESSION_BUTTON_SEL = '';

@@ -1,2 +1,2 @@
-export { default as DonJuan } from './DonJuan';
-export { default as DiCaprio } from './DiCaprio';
+export { default as DonJuan } from './players/DonJuan';
+export { default as DiCaprio } from './players/DiCaprio';

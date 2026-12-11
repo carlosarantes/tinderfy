@@ -1,5 +1,5 @@
-import { Player } from '../contracts';
-import { Girl } from '../dto/app_dtos';
+import { Player } from '../../contracts';
+import { Girl } from '../../dto/app_dtos';
 
 /**
  * DiCaprio class implements the Player interface and provides methods to interact with the Claude API.
