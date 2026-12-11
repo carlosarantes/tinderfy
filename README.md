@@ -45,6 +45,7 @@ Create a `.env` file in the project root:
 
 ```env
 OPEN_AI_KEY=your-openai-api-key
+CLAUDE_API_KEY=
 ```
 
 The `.env` file is ignored by Git. If an API key has already been exposed or committed, revoke it and create a replacement key.
