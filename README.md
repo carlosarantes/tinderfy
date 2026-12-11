@@ -1,28 +1,34 @@
 # Tinderfy
 
-Tinderfy is an experimental TypeScript project that combines Puppeteer with the OpenAI Responses API to capture a Tinder profile screenshot, analyze it, and generate a short, personalized opening message in Brazilian Portuguese.
+Tinderfy is an experimental TypeScript/Puppeteer project for browser-based
+Tinder automation. It opens Google Chrome with a persistent profile, navigates
+to Tinder, and provides a terminal menu for liking profiles or starting the
+profile-analysis flow.
 
-The project currently:
+The project also contains an OpenAI player implementation that can:
 
-- Opens Chrome with a persistent browser profile.
-- Navigates to Tinder.
-- Captures a screenshot into `temp/`.
-- Sends the screenshot to OpenAI for structured profile extraction.
-- Generates a concise, flirty opening message with the associated OpenAI skill.
-- Presents a menu for choosing a liker or ice-breaker mode.
+- Analyze one or more Tinder profile screenshots.
+- Extract profile details with a Zod-validated response.
+- Generate short, personalized opening messages in Brazilian Portuguese.
+- Reuse or create the `tinder-profile-analyzer-v2` OpenAI skill.
 
-Automated liking, matching, and sending messages are not implemented. The menu and profile selector logic are currently experimental placeholders.
+At the moment, only liker mode is implemented in the application entry point.
+Ice-breaker sending and the Claude-style player are not implemented.
 
 ## Project structure
 
 ```text
-index.ts                         Application entry point
+index.ts                         Terminal entry point and mode selection
 src/
-  contracts/                     Service interfaces
-  dto/                           Zod schemas and profile types
-  services/                      OpenAI profile analysis service
-  skills/flirty/                 OpenAI skill files
-  utils/                         Image encoding utilities
+  constants/                     Tinder URLs and selectors
+  contracts/                     Shared Player interface
+  dto/                           Zod schemas and inferred profile types
+  services/
+    crawlers/Puppy.ts            Puppeteer browser automation
+    players/DonJuan.ts           OpenAI profile analysis and messages
+    players/DiCaprio.ts          Placeholder alternative player
+  skills/flirty/                 OpenAI skill instructions and references
+  utils/                         Image, text, and timing helpers
 temp/                            Generated screenshots
 browser_data/                    Persistent Chrome profile data
 ```
@@ -31,13 +37,13 @@ browser_data/                    Persistent Chrome profile data
 
 - Node.js 18 or newer
 - npm
-- Google Chrome
-- An OpenAI API key with access to the configured models
-- A valid Tinder account
+- Google Chrome available on the system
+- A valid Tinder account and active browser login
+- An OpenAI API key for the optional `DonJuan` player
 
 ## Installation
 
-```bash
+```powershell
 npm install
 ```
 
@@ -45,45 +51,75 @@ Create a `.env` file in the project root:
 
 ```env
 OPEN_AI_KEY=your-openai-api-key
-CLAUDE_API_KEY=
 ```
 
-The `.env` file is ignored by Git. If an API key has already been exposed or committed, revoke it and create a replacement key.
+The file is ignored by Git. The `CLAUDE_API_KEY` variable is not used by the
+current implementation.
 
 ## Running the project
 
-For normal execution:
-
-```bash
+```powershell
 npm start
 ```
 
-For development with automatic restarts:
+For development mode with automatic restarts:
 
-```bash
+```powershell
 npm run dev
 ```
 
-The application launches Chrome, opens `https://tinder.com/`, captures the configured profile, for example `temp/Ana Maria.png`, and prints the profile analysis and generated message in the terminal.
+When it starts, Tinderfy:
 
-The default profile name and screenshot behavior are currently hard-coded in `index.ts`. Update `girlName` and `TEMP_FOLDER` if you want to change the generated filename or output location.
+1. Launches Chrome in headed mode.
+2. Opens the persistent `browser_data/` user profile.
+3. Grants geolocation permission for Tinder.
+4. Opens `https://tinder.com/app/recs`.
+5. Prompts you to choose liker or ice-breaker mode.
 
-## OpenAI setup
+### Liker mode
 
-`src/services/DonJuan.ts` uses:
+Liker mode waits briefly, then repeatedly locates and clicks the configured
+Tinder like button. It has no automatic profile analysis or approval logic.
 
-- `gpt-4o` for screenshot and profile analysis
-- `gpt-5.2` for opening-message generation
-- `src/skills/flirty.zip` as the reusable Tinder profile analysis skill
+Like-button selectors are stored in
+[`src/constants/tinder_selectors.ts`](src/constants/tinder_selectors.ts) and
+may need to be updated if Tinder changes its DOM.
 
-On first run, the service searches for a skill named `tinder-profile-analyzer-v2`. If it does not exist, it attempts to create the skill from `src/skills/flirty.zip`.
+### Ice-breaker mode
+
+Ice-breaker mode currently calls `Puppy.sendMessage()`, which is not
+implemented and throws an error. The separate `DonJuan` player contains the
+underlying OpenAI implementation but is not currently connected to `index.ts`.
+
+## OpenAI player
+
+The `DonJuan` implementation in
+[`src/services/players/DonJuan.ts`](src/services/players/DonJuan.ts) uses:
+
+- `gpt-5.2` with Zod structured output for profile image analysis.
+- `gpt-5.4` for generating a single short opener in Brazilian Portuguese.
+- `src/skills/flirty.zip` when creating the `tinder-profile-analyzer-v2`
+  OpenAI skill.
+
+The profile output includes name, age, job, height, zodiac, gender, interests,
+city, bio, looking-for status, distance, lifestyle details, music anthem,
+additional facts, and a nullable sex probability.
+
+On first use, `DonJuan.learnIt()` searches for an existing skill with that name.
+If none exists, it uploads `src/skills/flirty.zip` to create one.
 
 ## Data and privacy
 
-Profile screenshots are read locally, converted to data URLs, and sent to OpenAI for analysis. Do not run the project with personal or sensitive data unless you understand and accept the applicable privacy and data-processing terms.
+Browser session data is stored in `browser_data/`, which is ignored by Git.
+Screenshots and other temporary data belong in `temp/`, which is also ignored.
 
-Browser session data is stored in `browser_data/`, screenshots are stored in `temp/`, and both directories are intentionally ignored by Git.
+If profile screenshots are passed to `DonJuan`, they are converted to base64
+data URLs and sent to OpenAI. Use the project only if you understand and accept
+the privacy implications and OpenAI's data-processing terms.
 
 ## Responsible use
 
-Use Tinderfy only with accounts and profiles you are authorized to interact with. Automated use of dating platforms may violate service terms or local rules. The project should be used for research and as a human-assisted conversation aid, not to impersonate, deceive, or harass anyone.
+Use Tinderfy only with accounts and profiles you are authorized to interact
+with. Automated liking or messaging may violate Tinder's terms or local rules.
+Keep human review and consent in the workflow, and do not use the project to
+impersonate, deceive, harass, or spam people.
