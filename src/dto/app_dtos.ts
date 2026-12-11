@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const LifeStyleSchema = z.object({
   drinking: z.string().nullable(),

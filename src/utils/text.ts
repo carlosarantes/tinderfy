@@ -6,6 +6,4 @@ const toSnakeCase = (str: string): string => {
     .toLowerCase();
 };
 
-export {
-    toSnakeCase
-}
+export { toSnakeCase };
