@@ -26,8 +26,15 @@ async function run() {
       console.log('Liker mode selected');
       await sleep(12);
 
+      const mustLike = true;
+
       while (true) {
-        await puppy.likeCurrentGirl();
+        await sleep(2);
+        if (mustLike) {
+          await puppy.likeCurrentGirl();
+        } else {
+          await puppy.dislikeCurrentGirl();
+        }
       }
 
       break;
