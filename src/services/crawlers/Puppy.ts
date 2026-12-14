@@ -1,4 +1,6 @@
+import { exit } from 'process';
 import puppeteer, { Browser, Page } from 'puppeteer';
+
 import { TINDER_URLS } from '../../constants/tinder_urls';
 import {
   DISLIKE_BUTTON_SEL,
@@ -44,6 +46,11 @@ export default class Puppy {
     );
 
     await this._currentPage.goto(TINDER_URLS.HOME);
+
+    this._browser.on('disconnected', () => {
+      console.log('Browser disconnected. Attempting to reconnect...');
+      exit(0);
+    });
   }
 
   async likeCurrentGirl(): Promise<void> {
